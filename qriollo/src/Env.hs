@@ -5,7 +5,7 @@ module Env(
         envDefine, envSet, envGet, envAllValues, envFromList,
     ) where
 
-import Data.Map as Map(Map, empty, insert, lookup, fold)
+import Data.Map as Map(Map, empty, insert, lookup)
 
 data Env a b = Env {
                  envRibs :: Map a [b],
