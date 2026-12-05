@@ -61,8 +61,6 @@ usage full = do
           "Muestra el tipo del programa, sin ejecutarlo.\n")
   putStr ("--py          : " ++
           "Compila a Python.\n")
-  putStr ("--jvm         : " ++
-          "Compila a la JVM.\n")
   putStr ("--c           : " ++
           "Compila a C.\n")
   putStr ("-o <archivo>  : " ++
@@ -164,9 +162,6 @@ parseOptions = do
     -- Compiler
     rec ("--py" : args) options =
         rec args (Map.insert OptQ_OutputLanguage "Py" $
-                  Map.insert OptQ_Compile "" options)
-    rec ("--jvm" : args) options =
-        rec args (Map.insert OptQ_OutputLanguage "Jvm" $
                   Map.insert OptQ_Compile "" options)
     rec ("--c" : args) options =
         rec args (Map.insert OptQ_OutputLanguage "C" $

@@ -1,3 +1,4 @@
+
 chirimbolo diestro 10 :
 chirimbolo zurdo   30 ++
 chirimbolo zurdo   90 :=
@@ -9,7 +10,6 @@ una Lista de coso es
 el ++ de [coso] en [coso] en [coso] 
   dada []       ys da ys 
   dada (x : xs) ys da x : (xs ++ ys) 
-el := es asignar 
 
 una Empanada es 
   bien Carne 
@@ -35,7 +35,9 @@ dadas f []       da []
 dadas f (x : xs) da f x : aplicarf f xs 
 
 el programa es 
+  escupir (
   juntar 
     (aplicarf nombre [Verdura, Humita, Caprese, Pollo, Carne]) 
     [',', ' ']
+  )
 

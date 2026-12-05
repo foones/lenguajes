@@ -84,10 +84,12 @@ simpleTestCases = [
        a = varT "a"
        b = varT "b"
        c = varT "c"
-       aOf = foldl naAppT (varT "a")
-       bOf = foldl naAppT (varT "b")
-       aaOf = foldl naAppT (constructorT "A")
-       bbOf = foldl naAppT (constructorT "B")
+       aOf = foldlList naAppT (varT "a")
+       bOf = foldlList naAppT (varT "b")
+       aaOf = foldlList naAppT (constructorT "A")
+       bbOf = foldlList naAppT (constructorT "B")
+       foldlList _ z []       = z
+       foldlList f z (x : xs) = foldlList f (f z x) xs
 
 type GlobalInstances = [(InstanceType, Expr)]
 type LocalInstances  = [(MetavarId, [(TypeClass, PlaceholderId)])]

@@ -143,9 +143,9 @@ compileToPy options pragmas expr =
         printable c = 32 <= ord c && ord c <= 127
 
     pyChar :: ValueK -> PyM String
-    pyChar (VarK x)                = return $ "unichr(" ++ mangleVar x ++ ")"
-    pyChar (LabelK x)              = return $ "unichr(" ++ mangleLabel x ++ ")"
-    pyChar (ConstantK (FixnumC n)) = return $ "unichr(" ++ show n ++ ")"
+    pyChar (VarK x)                = return $ "chr(" ++ mangleVar x ++ ")"
+    pyChar (LabelK x)              = return $ "chr(" ++ mangleLabel x ++ ")"
+    pyChar (ConstantK (FixnumC n)) = return $ "chr(" ++ show n ++ ")"
     pyChar (ConstantK (CharC c))   = return $ "u'" ++ pyEscapeChar c ++ "'"
 
     pyString :: String -> PyM String
@@ -735,7 +735,7 @@ compileToPy options pragmas expr =
         -- Internal representation to Python
         i_p :: ForeignType -> String -> String
         i_p ForeignFixnum   v = v
-        i_p ForeignChar     v = "unichr(" ++ v ++ ")"
+        i_p ForeignChar     v = "chr(" ++ v ++ ")"
         i_p ForeignFloat    v = v
         i_p ForeignString   v = "string_ip(" ++ v ++ ")"
         i_p (ForeignPtr _)  v = v
@@ -830,7 +830,7 @@ compileToPy options pragmas expr =
                  "def top():\n" ++
                  "  global v_0\n" ++
                  "  while isinstance(v_0, tuple):\n" ++
-                 "    write(unichr(v_0[0]))\n" ++
+                 "    write(chr(v_0[0]))\n" ++
                  "    v_0 = v_0[1]\n" ++
                  "  sys.exit(0)\n"
 
@@ -840,7 +840,7 @@ compileToPy options pragmas expr =
           "def string_ip(x):\n" ++
           "  s = u\"\"\n" ++
           "  while isinstance(x, tuple):\n" ++
-          "    s += unichr(x[0])\n" ++
+          "    s += chr(x[0])\n" ++
           "    x = x[1]\n" ++
           "  return s\n" ++
           -- Python to internal representation

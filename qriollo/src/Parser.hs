@@ -1543,8 +1543,7 @@ parseForeignLang :: Position -> ParserM ForeignLang
 parseForeignLang pos = do
   lang <- parseUnqualifUpperid
   let languages = [("C", ForeignLangC),
-                   ("Py", ForeignLangPy),
-                   ("Jvm", ForeignLangJvm)]
+                   ("Py", ForeignLangPy)]
    in
      case lookup lang languages of
        Just foreignLang -> return foreignLang

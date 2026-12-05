@@ -60,7 +60,6 @@ data AnnotTypeScheme a = ForallT [MetavarId] (AnnotConstrainedType a)
 
 data ForeignLang = ForeignLangC
                  | ForeignLangPy
-                 | ForeignLangJvm
   deriving (Show, Eq, Ord)
 
 data Pragma = ForeignPragma ForeignLang String

@@ -150,7 +150,7 @@ simpleTestCases = [
      AppK (VarK 1) [VarK 4]
    ],
    "import sys\n" ++
-   "write(unichr(v_2))\n" ++
+   "write(chr(v_2))\n" ++
    "v_4 = 0\n" ++
    "return v_1, (v_4,)\n"
   ),
@@ -158,7 +158,7 @@ simpleTestCases = [
      AppK (VarK 1) [VarK 5]
    ],
    "import sys\n" ++
-   "write(unichr(v_2))\n" ++
+   "write(chr(v_2))\n" ++
    "return v_1, (v_5,)\n"
   ),
   (PrimitiveK PrimPutChar [ConstantK (CharC 'H')] [] [

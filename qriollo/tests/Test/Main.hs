@@ -1,6 +1,4 @@
 
-module Test.TestAll where
-
 import Control.Applicative((<$>))
 
 import qualified Test.TestParser
@@ -17,8 +15,8 @@ import qualified Test.TestBackendPy
 import qualified Test.TestQriolloEval
 import qualified Test.TestQriolloPy
 
-test :: IO String
-test = do
+main :: IO ()
+main = do
     putStrLn "Probando: Analizador sintáctico..."
     checkRight Test.TestParser.test
     putStrLn "Probando: Algoritmo de unificación..."
@@ -47,7 +45,8 @@ test = do
     putStrLn "Probando: Tests intensivos para el compilador a Python..."
     checkRight =<< Test.TestQriolloPy.test
     -}
-    return "OK"
+    putStrLn "OK"
+    return ()
 
   where
     checkRight :: Either String b -> IO ()

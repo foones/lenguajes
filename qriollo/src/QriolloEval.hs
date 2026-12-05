@@ -34,10 +34,6 @@ import Backend.Py(
         compileToPy,
         PyOptions(..), PyOptionsMangling(..), PyOptionsToplevel(..),
     )
-import Backend.Jvm(
-        compileToJvm,
-        JvmOptions(..), JvmOptionsToplevel(..),
-    )
 import Backend.C(compileToC)
 
 type OptionsQ = Map.Map OptionQ String 
@@ -70,7 +66,6 @@ data OptionQ =
     | OptQ_ShowTypedAst
     | OptQ_ShowValue
     | OptQ_PyOptionsToplevel
-    | OptQ_JvmOptionsToplevel
     | OptQ_Path
   deriving (Show, Eq, Ord)
 
@@ -83,7 +78,6 @@ parserOptionsFor options =
       parserOptionsFeatures =
         featureCompiled ++
         featurePython ++
-        featureJvm ++
         featureC ++
         words (Map.findWithDefault "" OptQ_FeatureList options)
     }
@@ -96,11 +90,6 @@ parserOptionsFor options =
     featurePython :: [String]
     featurePython 
       | Map.findWithDefault "" OptQ_OutputLanguage options == "Py" = ["Py"]
-      | otherwise = []
-
-    featureJvm :: [String]
-    featureJvm 
-      | Map.findWithDefault "" OptQ_OutputLanguage options == "Jvm" = ["Jvm"]
       | otherwise = []
 
     featureC :: [String]
@@ -275,46 +264,6 @@ generateCode options pragmas "Py" expr = do
                                               OptQ_PyOptionsToplevel
                                               options)
                 }
-
-generateCode options pragmas "Jvm" expr = do
-    writeBinaryFile jarName (compileToJvm jvmOptions pragmas className expr)
-    return $ Right ""
-  where
-    jvmOptions :: JvmOptions
-    jvmOptions = JvmOptions {
-                   jvoToplevel =
-                    read (Map.findWithDefault "JvmOpt_ToplevelExit"
-                                              OptQ_JvmOptionsToplevel
-                                              options)
-                 }
-
-    jarName :: String
-    jarName = Map.findWithDefault (className ++ ".jar")
-                                  OptQ_OutputFile
-                                  options
-
-    className :: String
-    className = toJvmClassName
-                  (Map.findWithDefault defaultClassName OptQ_Input options)
-
-    toJvmClassName :: String -> String
-    toJvmClassName inputFileName =
-        let cls = dropWhile (not . isAlpha) .
-                  filter isAlnum .
-                  last .
-                  stringToPackageName $ inputFileName
-         in
-           if null cls
-            then defaultClassName
-            else [toUpper (head cls)] ++ tail cls
-      where
-        isAlpha, isAlnum :: Char -> Bool
-        isAlpha c = ('a' <= c && c <= 'z') ||
-                    ('A' <= c && c <= 'Z')
-        isAlnum c = isAlpha c || c == '_' || ('0' <= c && c <= '9')
-
-    defaultClassName :: String
-    defaultClassName = "Chorizo"
 
 generateCode options pragmas "C" expr =
     let cSource = compileToC pragmas expr
