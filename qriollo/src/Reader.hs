@@ -42,7 +42,8 @@ readPackage options package = do
         return $ Left ("No se puede encontrar el archivo " ++
                        packageToFilename package ++ ", salame.\n" ++
                        "Los directorios donde se buscan los módulos son:\n" ++
-                       "    " ++ joinS "\n    " (rdoPath options) ++ "\n")
+                       "    " ++ joinS "\n    " (rdoPath options) ++ "\n" ++
+                       "Te conviene definir la variable de entorno RUTA_QRIOLLO.")
     readPackageWithPath (path : paths) package result =
       let filename = path ++ "/" ++ packageToFilename package in do
         ex <- doesFileExist filename
