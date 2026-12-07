@@ -7,6 +7,7 @@ entregar
     $,
     ;,
     ||, &&, xor, negar,
+    máx, mín,
     todos, no_todos, alguno, ninguno,
     todo_el_mundo, no_todo_el_mundo, alguien, nadie,
     Igualable,
@@ -190,6 +191,14 @@ el negar de Posta en Posta
   dado Sí da No
   dado No da Sí
 
+el máx de Numerito en Numerito en Numerito
+dados n m si n > m da n
+          si no    da m
+
+el mín de Numerito en Numerito en Numerito
+dados n m si n < m da n
+          si no    da m
+
 el todos de [Posta] en Posta
   es plegard (el &&) Sí
 
@@ -291,7 +300,7 @@ el zierre de (fulano en mengano en zutano)
   dados f (_ : _)  []       da []
   dados f (x : xs) (y : ys) da f x y : zierre f xs ys
 
-el para_cada de (coso en ()) en [coso] en ()
+el para_cada de (coso en cosito) en [coso] en ()
   dados f []       da ()
   dados f (x : xs) da f x; para_cada f xs
 
