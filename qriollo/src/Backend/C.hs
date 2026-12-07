@@ -559,7 +559,7 @@ compileToC pragmas expr = evalState (compileProgram expr) initialState
       exprCode <- compileExpr expr
       return $ "    {\n" ++
                "        QrObj *rec = Qr_OBJ_AS_RECORD(" ++ valCode ++ ");\n" ++
-               "        " ++ mangleVar id ++ " = Qr_FIXNUM_AS_OBJ(Qr_RECORD_SIZE(rec[0]));\n" ++
+               "        " ++ mangleVar id ++ " = Qr_FIXNUM_AS_OBJ(Qr_RECORD_SIZE(rec[0]) - 1);\n" ++
                "    }\n" ++
                exprCode
 
