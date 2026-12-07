@@ -18,6 +18,7 @@ entregar
     ->,
     ..,
     ...,
+    índice,
     pi1, pi2,
     letra_a_numerito,
     numerito_a_letra,
@@ -43,8 +44,8 @@ entregar
     Quizá,
       Nada,
       Este,
-    siempre,
-    plegard, plegari, dar_vuelta, filtrar, zierre, para_cada,
+    siempre, al_vesre, cabeza, cola, agarrar, tirar, longitud, dada_vuelta,
+    plegard, plegari, filtrar, zierre, para_cada,
     Funtor,
       fap,
     Comparación,
@@ -62,6 +63,7 @@ entregar
     escupir,
     escupirm,
     escupir_letra,
+    ordenar, ordenar_por,
   )
 
 chirimbolo diestro  50 ;
@@ -129,6 +131,40 @@ el . de (mengano en zutano)
 el siempre de coso en cosito en coso
   dados x _ da x
 
+el al_vesre de (fulano en mengano en zutano)
+            en mengano en fulano en zutano
+  dadas f x y da f y x
+
+la cabeza
+  dada []      da espichar 1#
+  dada (x : _) da x
+
+la cola
+  dada []       da espichar 1#
+  dada (_ : xs) da xs
+
+el agarrar
+  dados 0# _      da []
+  dados n  []     da []
+  dados n  (x:xs) da x : agarrar (n - 1) xs
+
+el tirar
+  dados 0# xs     da xs
+  dados _  []     da []
+  dados n  (_:xs) da tirar (n - 1) xs
+
+la longitud de [coso] en Numerito
+  dada []       da 0#
+  dada (_ : xs) da 1# + longitud xs
+
+la dada_vuelta de [coso] en [coso]
+  dada xs da rec xs []
+donde
+  el rec de [coso] en [coso] en [coso]
+  dadas []       ys da ys
+  dadas (x : xs) ys da rec xs (x : ys)
+boludo
+
 OJO. Postas
 
 una Posta es
@@ -194,6 +230,11 @@ el letra_a_numerito de Letra en Numerito
 el numerito_a_letra de Numerito en Letra
   es PRIM.numerito_a_letra
 
+encarnar Igualable para Letra
+  el ==
+    dadas l1 l2 da letra_a_numerito l1 == letra_a_numerito l2
+boludo
+
 OJO. Espichar
 
 el espichar de Numerito en coso
@@ -253,14 +294,6 @@ el zierre de (fulano en mengano en zutano)
 el para_cada de (coso en ()) en [coso] en ()
   dados f []       da ()
   dados f (x : xs) da f x; para_cada f xs
-
-el dar_vuelta de [coso] en [coso]
-  dada xs da rec xs []
-donde
-  el rec de [coso] en [coso] en [coso]
-  dadas []       ys da ys
-  dadas (x : xs) ys da rec xs (x : ys)
-boludo
 
 el filtrar de (coso en Posta) en [coso] en [coso]
   dados p [] da []
@@ -644,4 +677,41 @@ el .. dados i j
 el ... dados i j
   si i >= j da []
   si no     da i : (i + 1...j)
+
+el índice de coso en [coso] en Numerito
+          con Igualable para coso
+  dados _ [] da 0#
+  dados y (x : xs)
+     si y == x da 0#
+     si no     da 1# + índice y xs
+
+OJO. Ordenamiento.
+
+el ordenar de (coso en coso en Posta) en [coso] en [coso]
+  dados cmp []    da []
+  dados cmp [x]   da [x]
+  dados cmp lista da
+    ponele que
+      el tamaño       es longitud lista
+      la mitá         es tamaño / 2
+      la primera_mitá es agarrar mitá lista
+      la segunda_mitá es tirar mitá lista
+    en
+      incorporar cmp (ordenar cmp primera_mitá)
+                     (ordenar cmp segunda_mitá)
+  donde  
+    el incorporar
+      dadas cmp []       ys da ys
+      dadas cmp (x : xs) [] da (x : xs)
+      dadas cmp (x : xs) (y : ys)
+        si cmp x y da x : incorporar cmp xs (y : ys)
+        si no      da y : incorporar cmp (x : xs) ys
+  boludo  
+
+el ordenar_por de (coso en cosito) en [coso] en [coso]
+               con Ordenable para cosito
+  dadas f lista da ordenar cmp lista
+  donde
+    el cmp dados x y da f x < f y
+  boludo
 
