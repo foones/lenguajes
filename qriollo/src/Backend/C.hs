@@ -539,10 +539,14 @@ compileToC pragmas expr = evalState (compileProgram expr) initialState
       val2Code <- compileV val2
       exprCode <- compileExpr expr
       return $ "    {\n" ++
+               "        u64 n = Qr_OBJ_AS_FIXNUM(" ++ val1Code ++ ") + 1;\n" ++
+               "        if (n < 0) {\n" ++
+               "            fprintf(stderr, \"ArrayNew: tam negativo.\\n\");\n" ++
+               "            exit(-1);\n" ++
+               "        }\n" ++
                "        QrObj *rec;\n" ++
-               "        u64 n = Qr_OBJ_AS_FIXNUM(" ++ val1Code ++ ");\n" ++
-               "        Qr_MM_ALLOC(rec, n + 1);\n" ++
-               "        rec[0] = Qr_FIXNUM_AS_OBJ(n);\n" ++
+               "        Qr_MM_ALLOC(rec, n);\n" ++
+               "        rec[0] = Qr_RECORD_TAG(n);\n" ++
                "        " ++ mangleVar id ++ " = Qr_RECORD_AS_OBJ(rec);\n" ++
                "        for (u64 i = 0; i < n; i++) {\n" ++
                "            rec[i + 1] = " ++ val2Code ++ ";\n" ++
@@ -555,7 +559,7 @@ compileToC pragmas expr = evalState (compileProgram expr) initialState
       exprCode <- compileExpr expr
       return $ "    {\n" ++
                "        QrObj *rec = Qr_OBJ_AS_RECORD(" ++ valCode ++ ");\n" ++
-               "        " ++ mangleVar id ++ " = rec[0];\n" ++
+               "        " ++ mangleVar id ++ " = Qr_FIXNUM_AS_OBJ(Qr_RECORD_SIZE(rec[0]));\n" ++
                "    }\n" ++
                exprCode
 
@@ -565,7 +569,7 @@ compileToC pragmas expr = evalState (compileProgram expr) initialState
       exprCode <- compileExpr expr
       return $ "    {\n" ++
                "        QrObj *rec = Qr_OBJ_AS_RECORD(" ++ val2Code ++ ");\n" ++
-               "        u64 n = Qr_OBJ_AS_FIXNUM(rec[0]);\n" ++
+               "        u64 n = Qr_RECORD_SIZE(rec[0]) - 1;\n" ++
                "        u64 i = Qr_OBJ_AS_FIXNUM(" ++ val1Code ++ ");\n" ++
                "        if (0 <= i && i < n) {\n" ++
                "            " ++ mangleVar id ++ " = rec[i + 1];\n" ++
@@ -583,11 +587,11 @@ compileToC pragmas expr = evalState (compileProgram expr) initialState
       exprCode <- compileExpr expr
       return $ "    {\n" ++
                "        QrObj *rec = Qr_OBJ_AS_RECORD(" ++ val3Code ++ ");\n" ++
-               "        u64 n = Qr_OBJ_AS_FIXNUM(rec[0]);\n" ++
+               "        u64 n = Qr_RECORD_SIZE(rec[0]) - 1;\n" ++
                "        u64 i = Qr_OBJ_AS_FIXNUM(" ++ val1Code ++ ");\n" ++
                "        if (0 <= i && i < n) {\n" ++
                "            rec[i + 1] = " ++ val2Code ++ ";\n" ++
-               "            " ++ mangleVar id ++ " = " ++ val3Code ++ ";\n" ++
+               "            " ++ mangleVar id ++ " = Qr_RECORD_AS_OBJ(rec);\n" ++
                "        } else {\n" ++
                "            fprintf(stderr, \"ArrayStore: fuera de rango.\\n\");\n" ++
                "            exit(-1);\n" ++
