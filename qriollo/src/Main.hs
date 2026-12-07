@@ -25,7 +25,8 @@ import QriolloEval(
 import Primitive(primMain)
 
 version :: String
-version = "0,91 \"Atorrante\""
+--version = "0,91 \"Atorrante\""
+version = "0,92 \"Bolazo\""
 
 banner :: String
 banner =
