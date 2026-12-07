@@ -84,6 +84,10 @@ data Primop =
             | PrimPutChar
 
             | PrimReferenceEq
+            | PrimArrayNew
+            | PrimArraySize
+            | PrimArrayLoad
+            | PrimArrayStore
             | PrimFixnumMul
             | PrimFixnumDiv
             | PrimFixnumMod
@@ -161,6 +165,12 @@ primopArity PrimFixnumAdd = PrimopArity 2 1
 primopArity PrimFixnumSub = PrimopArity 2 1
 primopArity PrimTag       = PrimopArity 1 1
 primopArity PrimPutChar   = PrimopArity 1 1
+
+-- Arrays
+primopArity PrimArrayNew   = PrimopArity 2 1
+primopArity PrimArraySize  = PrimopArity 1 1
+primopArity PrimArrayLoad  = PrimopArity 2 1
+primopArity PrimArrayStore = PrimopArity 3 1
 
 -- Comparisons
 primopArity PrimFixnumEq  = PrimopArity 2 2

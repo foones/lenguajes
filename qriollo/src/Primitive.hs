@@ -10,10 +10,9 @@ module Primitive(
         primReference,
         primReferenceNew, primReferenceDeref, primReferenceAssign,
         primReferenceEq,
-
+        primArray, primArrayNew, primArraySize, primArrayLoad, primArrayStore,
         primContinuation,
         primContinuationCallCC, primContinuationThrow,
-
         primList, primListNil, primListCons,
         primBool, primBoolTrue, primBoolFalse,
         primError, primErrorMessage, primErrorOK,
@@ -40,6 +39,7 @@ module Primitive(
         primTContinuation,
         primTTuple,
         primTReference,
+        primTArray,
         primTString,
         primTError,
 
@@ -135,6 +135,8 @@ primToDigits = "digitalizar"
 primTuple :: Int -> Id
 primTuple n = "Tupla" ++ show n
 
+----
+
 primReference :: Id
 primReference = "Ref"
 
@@ -150,6 +152,25 @@ primReferenceAssign = "asignar"
 primReferenceEq :: Id
 primReferenceEq = "igual_ref"
 
+----
+
+primArray :: Id
+primArray = "Tira"
+
+primArrayNew :: Id
+primArrayNew = "tira"
+
+primArraySize :: Id
+primArraySize = "tira_tamaño"
+
+primArrayLoad :: Id
+primArrayLoad = "tira_cargar"
+
+primArrayStore :: Id
+primArrayStore = "tira_guardar"
+
+----
+
 primContinuation :: Id
 primContinuation = "Cont"
 
@@ -158,6 +179,8 @@ primContinuationCallCC = "ccc"
 
 primContinuationThrow :: Id
 primContinuationThrow = "invocar"
+
+----
 
 primFixnumAdd :: Id
 primFixnumAdd = "sumar_numerito"
@@ -258,6 +281,12 @@ primTBool = naConstructorT (QualifId primPackage primBool)
 primTFloat :: Type
 primTFloat = naConstructorT (QualifId primPackage primFloat)
 
+primTArray :: Type -> Type
+primTArray t =
+  naAppT
+    (naConstructorT (QualifId primPackage primArray))
+    t
+
 primTPtr :: String -> Type
 primTPtr s = naConstructorT (QualifId primPackage (primPtr s))
 
@@ -304,6 +333,7 @@ primExports = [
     primString,
     primFloat,
     primReference,
+    primArray,
     primContinuation,
     primBool,
     primBoolTrue,
@@ -422,6 +452,25 @@ primBuiltins = [
      primTFunction (primTReference (naMetavarT t0))
                    (primTFunction (naMetavarT t0)
                                   (primTTuple []))),
+    -- Arrays
+    (q primArrayNew,
+     ForallT [t0] $ ConstrainedType [] $
+     primTFunction primTFixnum
+                   (primTFunction (naMetavarT t0)
+                                  (primTArray (naMetavarT t0)))),
+    (q primArraySize,
+     ForallT [t0] $ ConstrainedType [] $
+     primTFunction (primTArray (naMetavarT t0)) primTFixnum),
+    (q primArrayLoad,
+     ForallT [t0] $ ConstrainedType [] $
+     primTFunction primTFixnum
+                   (primTFunction (primTArray (naMetavarT t0)) (naMetavarT t0))),
+    (q primArrayStore,
+     ForallT [t0] $ ConstrainedType [] $
+     primTFunction primTFixnum
+                   (primTFunction (naMetavarT t0)
+                                  (primTFunction (primTArray (naMetavarT t0))
+                                                 (primTArray (naMetavarT t0))))),
     -- I/O
     (q primPutChar,
      ForallT [] $ ConstrainedType [] $

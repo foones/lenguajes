@@ -6,9 +6,11 @@ module Eval(
 
 import System.Exit(exitWith, ExitCode(..))
 import Data.Char(ord, chr)
+import Data.Array(Array, bounds, listArray, (!), (//))
+import Data.Ix(rangeSize)
 import qualified Data.Map as Map(Map, empty, lookup, insert, fromList)
 import Control.Monad.Trans.State.Lazy(
-        StateT(..), get, modify, evalStateT
+        StateT(..), get, put, modify, evalStateT
     )
 import Control.Monad.Trans.Class(lift)
 import Data.Bits((.&.), (.|.), xor, complement)
@@ -22,11 +24,16 @@ data ValueI = RecordI [ValueI]
             | ConstantI Constant
             | FunctionI ContI
             | LocationI Integer
+            | ArrayLocationI ArrayLocation
+
+type ArrayLocation = Integer
 
 instance Show ValueI where
-  show (RecordI xs)  = "(RecordI " ++ show xs ++ ")"
-  show (ConstantI c) = "(ConstantI " ++ show c ++ ")"
-  show (FunctionI _) = "<fun>"
+  show (RecordI xs)         = "(RecordI " ++ show xs ++ ")"
+  show (ConstantI c)        = "(ConstantI " ++ show c ++ ")"
+  show (FunctionI _)        = "<fun>"
+  show (LocationI loc)      = "<location " ++ show loc ++ ">"
+  show (ArrayLocationI loc) = "<array " ++ show loc ++ ">"
 
 instance Eq ValueI where
   RecordI r1   == RecordI r2    = r1 == r2
@@ -44,8 +51,10 @@ answer = RecordI []
 type EffectM = IO
 
 data EvalState = EvalState {
-                   evNextFreshLocation :: Integer,
-                   evStore :: Map.Map Integer ValueI
+                   evNextFreshLocation :: Integer
+                 , evStore :: Map.Map Integer ValueI
+                 , evNextFreshArrayLocation :: Integer
+                 , evArrayStore :: Map.Map ArrayLocation (Array Integer ValueI)
                  }
 type EvalM a = StateT EvalState EffectM a
 
@@ -83,6 +92,68 @@ evalAssign (LocationI loc) val =
     state {
       evStore = Map.insert loc val (evStore state)
     })
+
+---- Arrays
+
+evalFreshArrayLocation :: EvalM ValueI
+evalFreshArrayLocation = do
+  state <- get
+  modify (\ state ->
+    state {
+      evNextFreshArrayLocation = evNextFreshArrayLocation state + 1
+    })
+  return $ ArrayLocationI (evNextFreshArrayLocation state)
+
+evalAssignArray :: ValueI -> Array Integer ValueI -> EvalM ()
+evalAssignArray (ArrayLocationI loc) arr =
+  modify (\ state ->
+    state {
+      evArrayStore = Map.insert loc arr (evArrayStore state)
+    })
+
+arraySize :: Array Integer a -> Integer
+arraySize arr = fromIntegral (rangeSize (bounds arr))
+
+evalArrayNew :: Integer -> ValueI -> EvalM ValueI
+evalArrayNew n val
+  | n < 0 = error "(evalArrayNew: el tamaño de la tira no puede ser negativo)"
+  | otherwise = do
+    loc <- evalFreshArrayLocation
+    evalAssignArray loc (listArray (0, n - 1) (replicate (fromIntegral n) val))
+    return loc
+
+evalArraySize :: ArrayLocation -> EvalM ValueI
+evalArraySize loc = do
+  state <- get
+  case Map.lookup loc (evArrayStore state) of
+    Nothing  -> error "(evalArrayLoad: tira no inicializada)"
+    Just arr -> return (ConstantI (FixnumC (arraySize arr)))
+
+evalArrayLoad :: Integer -> ArrayLocation -> EvalM ValueI
+evalArrayLoad i loc = do
+  state <- get
+  case Map.lookup loc (evArrayStore state) of
+    Nothing  -> error "(evalArrayLoad: tira no inicializada)"
+    Just arr ->
+      if 0 <= i && i < arraySize arr
+       then return (arr ! i)
+       else error "(evalArrayLoad: índice fuera del rango de la tira)"
+
+evalArrayStore :: Integer -> ValueI -> ArrayLocation -> EvalM ValueI
+evalArrayStore i val loc = do
+  state <- get
+  case Map.lookup loc (evArrayStore state) of
+    Nothing  -> error "(evalArrayStore: tira no inicializada)"
+    Just arr ->
+      if 0 <= i && i < arraySize arr
+       then do
+         put $ state { evArrayStore =
+                 Map.insert loc (arr // [(i, val)]) (evArrayStore state)
+               }
+         return (ArrayLocationI loc)
+       else error "(evalArrayStore: índice fuera del rango de la tira)"
+
+----
 
 evalValue :: EnvI -> ValueK -> ValueI
 evalValue env (VarK x)      = do
@@ -247,6 +318,28 @@ evalExpr env (PrimitiveK PrimPutChar [val] [] [cont]) = do
 evalExpr env (PrimitiveK PrimReferenceEq values [] conts) =
   liftPrimitiveK_RefRef_Branch2 (==) env values conts
 
+evalExpr env (PrimitiveK PrimArrayNew values [ret] [cont]) =
+  let [ConstantI (FixnumC n), valI] = map (evalValue env) values in do
+    ref <- evalArrayNew n valI
+    evalExpr (bind ret ref env) cont
+
+evalExpr env (PrimitiveK PrimArraySize values [ret] [cont]) =
+  let [ArrayLocationI loc] = map (evalValue env) values
+   in do res <- evalArraySize loc
+         evalExpr (bind ret res env) cont
+
+evalExpr env (PrimitiveK PrimArrayLoad values [ret] [cont]) =
+  let [ConstantI (FixnumC i), ArrayLocationI loc] =
+        map (evalValue env) values
+   in do res <- evalArrayLoad i loc
+         evalExpr (bind ret res env) cont
+
+evalExpr env (PrimitiveK PrimArrayStore values [ret] [cont]) =
+  let [ConstantI (FixnumC i), val, ArrayLocationI loc] =
+        map (evalValue env) values
+   in do res <- evalArrayStore i val loc
+         evalExpr (bind ret res env) cont
+
 evalExpr env (PrimitiveK p values rets conts) =
   error ("La primitiva " ++ show p ++ " no está implementada.")
 
@@ -365,8 +458,10 @@ evalWith cont expr =
   where
     initialState :: EvalState
     initialState = EvalState {
-                     evNextFreshLocation = 0,
-                     evStore = Map.empty
+                     evNextFreshLocation = 0
+                   , evStore = Map.empty
+                   , evNextFreshArrayLocation = 0
+                   , evArrayStore = Map.empty
                    }
     initialEnv :: EnvI
     initialEnv = Map.fromList [

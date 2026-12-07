@@ -21,6 +21,11 @@ entregar
     pi1, pi2,
     letra_a_numerito,
     numerito_a_letra,
+    Tira,
+      tira,
+      tira_tamaño,
+      tira_cargar,
+      tira_guardar,
     espichar,
     Concatenable,
       cero,
@@ -193,6 +198,33 @@ OJO. Espichar
 
 el espichar de Numerito en coso
   es PRIM.espichar
+
+OJO. Tiras
+
+el tira de Numerito en coso en Tira de coso
+  es PRIM.tira
+
+el tira_tamaño de Tira de coso en Numerito
+  es PRIM.tira_tamaño
+
+el tira_cargar de Numerito en Tira de coso en coso
+  es PRIM.tira_cargar
+
+el tira_guardar de Numerito en coso en Tira de coso en Tira de coso
+  es PRIM.tira_guardar
+
+encarnar Mostrable para Tira de coso
+                   con Mostrable para coso
+  el mostrar dada tira da "Tira [" ++ metele 0#
+  donde
+    el n es tira_tamaño tira
+    el metele dado i
+      si i == n da "]"
+      si no da mostrar (tira_cargar i tira)
+            ++ (si i + 1# < n da ", " si no da "")
+            ++ metele (i + 1#)
+  boludo
+boludo
 
 OJO. Listas
 

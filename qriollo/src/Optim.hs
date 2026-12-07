@@ -132,6 +132,11 @@ hasSideEffects PrimBoxed     = False
 hasSideEffects PrimTag       = False
 hasSideEffects PrimPutChar   = True
 --
+hasSideEffects PrimArrayNew     = True
+hasSideEffects PrimArraySize    = False
+hasSideEffects PrimArrayLoad    = False
+hasSideEffects PrimArrayStore   = True
+--
 hasSideEffects PrimFixnumMul    = False
 hasSideEffects PrimFixnumDiv    = True  -- zero division
 hasSideEffects PrimFixnumMod    = True  -- zero division

@@ -135,8 +135,6 @@ compileToC pragmas expr = evalState (compileProgram expr) initialState
       ((sort (nub (allIds expr)) \\ [-1]) \\ definedLabels expr)
       `union`
       [0]
-      
-             
 
     footer :: CM CCode
     footer = return $
@@ -533,6 +531,71 @@ compileToC pragmas expr = evalState (compileProgram expr) initialState
                "    } else {\n" ++
                indent expr2Code ++
                "    }\n"
+
+    ---- Arrays
+
+    compileExpr (PrimitiveK PrimArrayNew [val1, val2] [id] [expr]) = do
+      val1Code <- compileV val1
+      val2Code <- compileV val2
+      exprCode <- compileExpr expr
+      return $ "    {\n" ++
+               "        QrObj *rec;\n" ++
+               "        u64 n = Qr_OBJ_AS_FIXNUM(" ++ val1Code ++ ");\n" ++
+               "        Qr_MM_ALLOC(rec, n + 1);\n" ++
+               "        rec[0] = Qr_FIXNUM_AS_OBJ(n);\n" ++
+               "        " ++ mangleVar id ++ " = Qr_RECORD_AS_OBJ(rec);\n" ++
+               "        for (u64 i = 0; i < n; i++) {\n" ++
+               "            rec[i + 1] = " ++ val2Code ++ ";\n" ++
+               "        }\n" ++
+               "    }\n" ++
+               exprCode
+
+    compileExpr (PrimitiveK PrimArraySize [val] [id] [expr]) = do
+      valCode <- compileV val
+      exprCode <- compileExpr expr
+      return $ "    {\n" ++
+               "        QrObj *rec = Qr_OBJ_AS_RECORD(" ++ valCode ++ ");\n" ++
+               "        " ++ mangleVar id ++ " = rec[0];\n" ++
+               "    }\n" ++
+               exprCode
+
+    compileExpr (PrimitiveK PrimArrayLoad [val1, val2] [id] [expr]) = do
+      val1Code <- compileV val1
+      val2Code <- compileV val2
+      exprCode <- compileExpr expr
+      return $ "    {\n" ++
+               "        QrObj *rec = Qr_OBJ_AS_RECORD(" ++ val2Code ++ ");\n" ++
+               "        u64 n = Qr_OBJ_AS_FIXNUM(rec[0]);\n" ++
+               "        u64 i = Qr_OBJ_AS_FIXNUM(" ++ val1Code ++ ");\n" ++
+               "        if (0 <= i && i < n) {\n" ++
+               "            " ++ mangleVar id ++ " = rec[i + 1];\n" ++
+               "        } else {\n" ++
+               "            fprintf(stderr, \"ArrayLoad: fuera de rango.\\n\");\n" ++
+               "            exit(-1);\n" ++
+               "        }\n" ++
+               "    }\n" ++
+               exprCode
+
+    compileExpr (PrimitiveK PrimArrayStore [val1, val2, val3] [id] [expr]) = do
+      val1Code <- compileV val1
+      val2Code <- compileV val2
+      val3Code <- compileV val3
+      exprCode <- compileExpr expr
+      return $ "    {\n" ++
+               "        QrObj *rec = Qr_OBJ_AS_RECORD(" ++ val3Code ++ ");\n" ++
+               "        u64 n = Qr_OBJ_AS_FIXNUM(rec[0]);\n" ++
+               "        u64 i = Qr_OBJ_AS_FIXNUM(" ++ val1Code ++ ");\n" ++
+               "        if (0 <= i && i < n) {\n" ++
+               "            rec[i + 1] = " ++ val2Code ++ ";\n" ++
+               "            " ++ mangleVar id ++ " = " ++ val3Code ++ ";\n" ++
+               "        } else {\n" ++
+               "            fprintf(stderr, \"ArrayStore: fuera de rango.\\n\");\n" ++
+               "            exit(-1);\n" ++
+               "        }\n" ++
+               "    }\n" ++
+               exprCode
+
+    ----
 
     compileExpr (PrimitiveK PrimSystemExit [val] [id] [expr]) = do
       valCode  <- compileV val

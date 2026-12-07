@@ -18,6 +18,7 @@ import Primitive(
         primPackage,
         primReferenceNew, primReferenceDeref, primReferenceAssign,
         primReferenceEq,
+        primArray, primArrayNew, primArraySize, primArrayLoad, primArrayStore,
         primContinuationCallCC, primContinuationThrow,
         primPutChar,
         isPrimTFunction, primTFunctionDom,
@@ -756,6 +757,15 @@ precompile expr =
          LamL 0 $ LamL 1 $ PrimitiveL PrimAssign [VarL 0, VarL 1]),
       (q primReferenceEq,
          LamL 0 $ LamL 1 $ PrimitiveL PrimReferenceEq [VarL 0, VarL 1]),
+      -- Arrays
+      (q primArrayNew,
+         LamL 0 $ LamL 1 $ PrimitiveL PrimArrayNew [VarL 0, VarL 1]),
+      (q primArraySize,
+         LamL 0 $ PrimitiveL PrimArraySize [VarL 0]),
+      (q primArrayLoad,
+         LamL 0 $ LamL 1 $ PrimitiveL PrimArrayLoad [VarL 0, VarL 1]),
+      (q primArrayStore,
+         LamL 0 $ LamL 1 $ LamL 2 $ PrimitiveL PrimArrayStore [VarL 0, VarL 1, VarL 2]),
       -- Continuations
       (q primContinuationCallCC,
          LamL 0 $ PrimitiveL PrimContinuationCallCC [VarL 0]),

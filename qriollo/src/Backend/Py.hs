@@ -672,6 +672,50 @@ compileToPy options pragmas expr =
                     t ++ "else:\n" ++
                     expr2')
 
+    ---- Arrays
+    pyExpr (PrimitiveK PrimArrayNew [val1, val2] [x] [expr]) = do
+      t     <- tabs
+      val1' <- pyVal val1
+      val2' <- pyVal val2
+      x'    <- pyVar x
+      expr' <- pyExpr expr
+      return (t ++ x' ++ " = [" ++ val2' ++ "] * " ++ val1' ++ "\n" ++
+                   expr')
+
+    pyExpr (PrimitiveK PrimArraySize [val] [x] [expr]) = do
+      t     <- tabs
+      val'  <- pyVal val
+      x'    <- pyVar x
+      expr' <- pyExpr expr
+      return (t ++ x' ++ " = len(" ++ val' ++ ")\n" ++
+                   expr')
+
+    pyExpr (PrimitiveK PrimArrayLoad [val1, val2] [x] [expr]) = do
+      t     <- tabs
+      val1' <- pyVal val1
+      val2' <- pyVal val2
+      x'    <- pyVar x
+      expr' <- pyExpr expr
+      return (t ++ "if not (0 <= " ++ val1' ++ " < len(" ++ val2' ++ ")):\n" ++
+              t ++ "  raise Exception(\"ArrayLoad: fuera de rango\")\n" ++
+              t ++ x' ++ " = " ++ val2' ++ "[" ++ val1' ++ "]\n" ++
+                   expr')
+
+    pyExpr (PrimitiveK PrimArrayStore [val1, val2, val3] [x] [expr]) = do
+      t     <- tabs
+      val1' <- pyVal val1
+      val2' <- pyVal val2
+      val3' <- pyVal val3
+      x'    <- pyVar x
+      expr' <- pyExpr expr
+      return (t ++ "if not (0 <= " ++ val1' ++ " < len(" ++ val3' ++ ")):\n" ++
+              t ++ "  raise Exception(\"ArrayStore: fuera de rango\")\n" ++
+              t ++ val3' ++ "[" ++ val1' ++ "] = " ++ val2' ++ "\n" ++
+              t ++ x' ++ " = " ++ val3' ++ "\n" ++
+                   expr')
+
+    ----
+
     pyExpr (PrimitiveK PrimSystemExit [val] [x] [expr]) = do
       t     <- tabs
       val'  <- pyVal val
