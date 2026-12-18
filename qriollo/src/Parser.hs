@@ -322,7 +322,7 @@ parserPackageImport pos package idPairs = do
               ("El paquete\n    " ++ showPackage currPackage ++ "\n" ++
                "está mangueando el símbolo\n    " ++ otherIdent ++ "\n" ++
                "pero el paquete\n    " ++ showPackage package ++ "\n" ++
-               "minga que se lo da.")
+               "no se lo da.")
               pos
 
 parserPackageCheckExportsAreDefined :: Position -> ParserM ()
@@ -340,7 +340,7 @@ parserPackageCheckExportsAreDefined pos = do
                      ("El paquete\n    " ++ showPackage package ++ "\n" ++
                       "entrega el símbolo\n    " ++ ident ++ "\n" ++
                       "pero nunca lo define.\n" ++
-                      "Arreglalo, querés.")
+                      "Arreglalo y volvé.")
                      pos
 
 ---- Generic parsing utilities
@@ -438,7 +438,7 @@ qualify (QualifId qualif ident) = do
      else do
        pos <- parserGetCurrentPosition
        parserFail (
-         "Che, qué paja compilar esto.\n" ++
+         "Che, alta paja compilar esto.\n" ++
          "El paquete\n    " ++ showPackage package ++ "\n" ++
          "quiere usar el símbolo\n    " ++
          show (QualifId qualif ident) ++ "\n" ++
@@ -516,9 +516,9 @@ parseLowerid = parserMatch p
   where
     p _ (T_Lowerid qualif ident) = qualify (QualifId qualif ident)
     p pos tokType = parserFail (
-                      "  Había un parser llorando\n" ++
-                      "  en la punta de aquel cerro\n" ++
-                      "  y sus lágrimas decían:\n" ++
+                      "  En un overo rosao\n" ++
+                      "  lo viera su amigo Fierro\n" ++
+                      "  con un letrero que dice:\n" ++
                       "  Syntax error.\n\n" ++
                       "Esperaba un identificador con minúscula.\n" ++
                       "Pero pusiste " ++ describeTokenType tokType ++ "."
@@ -1074,6 +1074,12 @@ parseBareExpr = parserMatchLookahead p
       parserExpect T_Da
       body <- parseExpr
       return $ foldr (paLamE pos) body ids
+    p pos T_Dado        = do
+      parserExpect T_Dado
+      ids <- parseList parseLowerid (== T_Da)
+      parserExpect T_Da
+      body <- parseExpr
+      return $ foldr (paLamE pos) body ids
     p pos T_Si          = do
       parseIfThenElse
     p _ _ = parseBinopExpr
@@ -1095,7 +1101,7 @@ parseInteger = parserMatch p
   where
     p _ (T_Integer n) = return n
     p pos tokType     = parserFail (
-                          "Pero mirá lo que hacés, animal.\n" ++
+                          "Pensá un toque antes de escribir.\n" ++
                           "Esperaba un número.\n" ++
                           "Pero pusiste " ++ describeTokenType tokType ++ "."
                         ) pos
@@ -1105,7 +1111,7 @@ parseStringConstant = parserMatch p
   where
     p _ (T_String s) = return s
     p pos tokType    = parserFail (
-                         "Qué paja compilar tu código.\n" ++
+                         "Alta paja compilar tu código.\n" ++
                          "Esperaba una cadena.\n" ++
                          "Pero pusiste " ++ describeTokenType tokType ++ "."
                        )
@@ -1119,7 +1125,7 @@ parserDeclareOperator pos op = do
     insertOperator table
       | not . null . similarOperators $ table = 
           parserFail (
-            "Guarda que el operador " ++ show (operatorId op) ++
+            "Guarda, el operador " ++ show (operatorId op) ++
             " ya existe."
           ) pos
       | ambiguousFixity table = 
@@ -1730,7 +1736,7 @@ parseMethodDeclaration = do
     Nothing -> do
       pos <- parserGetCurrentPosition
       parserFail (
-        "La cagaste.\n" ++
+        "La cagaste mal.\n" ++
         "La declaración del método\n    " ++ showBareId qualifId ++ "\n" ++
         "tiene que venir acompañada de su tipo."
        )
